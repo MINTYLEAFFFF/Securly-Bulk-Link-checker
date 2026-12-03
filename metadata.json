@@ -1,0 +1,5 @@
+{
+  "name": "Securly Link Inspector",
+  "description": "Bulk Securly filter checker and Google Doc / website link extractor using Civil's Crextn broker integration.",
+  "requestFramePermissions": []
+}
