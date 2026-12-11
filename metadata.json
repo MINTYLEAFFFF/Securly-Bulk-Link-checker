@@ -1,0 +1,6 @@
+{
+  "name": "Securly Link Inspector",
+  "description": "Bulk Securly filter checker and Google Doc / website link extractor using Civil's Crextn broker integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

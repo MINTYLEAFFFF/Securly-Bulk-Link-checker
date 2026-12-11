@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "LiveSource": {
+      "title": "LiveSource",
+      "description": "A globally published GitHub link source added via the Admin Panel and synced live to all visitors.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "URL-safe unique identifier for the source.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_\\-]{1,63}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the source.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "repoUrl": {
+          "type": "string",
+          "description": "Canonical HTTPS GitHub repository URL.",
+          "minLength": 20,
+          "maxLength": 200,
+          "pattern": "^https://github\\.com/[a-zA-Z0-9_.\\-]+/[a-zA-Z0-9_.\\-]+$"
+        },
+        "owner": {
+          "type": "string",
+          "description": "GitHub repository owner username or organization.",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "repo": {
+          "type": "string",
+          "description": "GitHub repository name.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short subtitle shown on the source selector card.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description of what links the source provides.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "defaultBucket": {
+          "type": "string",
+          "description": "Fallback link category bucket for verified mirrors from this source.",
+          "enum": ["proxy", "game"]
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether this source is publicly visible to all visitors."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who created the source.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the source was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the source was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "repoUrl",
+        "owner",
+        "repo",
+        "tagline",
+        "description",
+        "defaultBucket",
+        "isPublished",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Singleton document containing live-editable UI copy across the site.",
+      "type": "object",
+      "properties": {
+        "appTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "announcementBanner": { "type": "string", "minLength": 0, "maxLength": 260 },
+        "linkChecksTabLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "secretTabLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "heroSubtitle": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "bulkTabLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "extractorTabLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "liveSearchTabLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "sourcesTabLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "schoolEmailLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "extensionLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "findProxyButtonLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "bulkTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "bulkSubtitle": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "bulkButtonLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "extractorTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "extractorSubtitle": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "extractorButtonLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "liveSearchTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "liveSearchSubtitle": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "liveSearchButtonLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "liveSearchLoadMoreLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "sourcesTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sourcesSubtitle": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "addCustomSourceLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "sourcesLoadMoreLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "sourcesNoticeTitle": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "hostProviderHeading": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "secretTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "secretSubtitle": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "method1Title": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "method1Body": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "method2Title": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "method2Body": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "method3Title": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "method3Body": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "footerNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appTitle",
+        "announcementBanner",
+        "linkChecksTabLabel",
+        "secretTabLabel",
+        "heroTitle",
+        "heroSubtitle",
+        "bulkTabLabel",
+        "extractorTabLabel",
+        "liveSearchTabLabel",
+        "sourcesTabLabel",
+        "schoolEmailLabel",
+        "extensionLabel",
+        "findProxyButtonLabel",
+        "bulkTitle",
+        "bulkSubtitle",
+        "bulkButtonLabel",
+        "extractorTitle",
+        "extractorSubtitle",
+        "extractorButtonLabel",
+        "liveSearchTitle",
+        "liveSearchSubtitle",
+        "liveSearchButtonLabel",
+        "liveSearchLoadMoreLabel",
+        "sourcesTitle",
+        "sourcesSubtitle",
+        "addCustomSourceLabel",
+        "sourcesLoadMoreLabel",
+        "sourcesNoticeTitle",
+        "hostProviderHeading",
+        "secretTitle",
+        "secretSubtitle",
+        "method1Title",
+        "method1Body",
+        "method2Title",
+        "method2Body",
+        "method3Title",
+        "method3Body",
+        "footerNote",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Trusted admin role record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Assigned role name.",
+          "enum": ["admin"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Short non-PII admin note or display handle.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who granted access.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["role", "label", "addedByUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/live_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/LiveSource" },
+      "description": "Globally synced custom GitHub sources managed by verified admins and readable by all visitors when published."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Singleton live-editable site text configuration stored at /site_content/main."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Additional admin UIDs managed by verified admins."
+    }
+  }
+}

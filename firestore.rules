@@ -1,0 +1,350 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedSignedIn() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedSignedIn() && request.auth.token.email == 'jrwaslowkga@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Validation Blueprint: LiveSource
+    function isValidLiveSource(data, expectedId) {
+      return data.keys().hasAll([
+        'id',
+        'name',
+        'repoUrl',
+        'owner',
+        'repo',
+        'tagline',
+        'description',
+        'defaultBucket',
+        'isPublished',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'name',
+        'repoUrl',
+        'owner',
+        'repo',
+        'tagline',
+        'description',
+        'defaultBucket',
+        'isPublished',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.id is string &&
+      data.id.size() >= 2 &&
+      data.id.size() <= 64 &&
+      data.id.matches('^[a-z0-9][a-z0-9_\\-]{1,63}$') &&
+      data.id == expectedId &&
+      data.name is string &&
+      data.name.size() >= 1 &&
+      data.name.size() <= 80 &&
+      data.repoUrl is string &&
+      data.repoUrl.size() >= 20 &&
+      data.repoUrl.size() <= 200 &&
+      data.repoUrl.matches('^https://github\\.com/[a-zA-Z0-9_.\\-]+/[a-zA-Z0-9_.\\-]+$') &&
+      data.owner is string &&
+      data.owner.size() >= 1 &&
+      data.owner.size() <= 60 &&
+      data.owner.matches('^[a-zA-Z0-9_.\\-]+$') &&
+      data.repo is string &&
+      data.repo.size() >= 1 &&
+      data.repo.size() <= 100 &&
+      data.repo.matches('^[a-zA-Z0-9_.\\-]+$') &&
+      data.tagline is string &&
+      data.tagline.size() >= 1 &&
+      data.tagline.size() <= 140 &&
+      data.description is string &&
+      data.description.size() >= 1 &&
+      data.description.size() <= 400 &&
+      data.defaultBucket is string &&
+      data.defaultBucket in ['proxy', 'game'] &&
+      data.isPublished is bool &&
+      data.createdByUid is string &&
+      data.createdByUid.size() >= 1 &&
+      data.createdByUid.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function siteContentKeys() {
+      return [
+        'appTitle',
+        'announcementBanner',
+        'linkChecksTabLabel',
+        'secretTabLabel',
+        'heroTitle',
+        'heroSubtitle',
+        'bulkTabLabel',
+        'extractorTabLabel',
+        'liveSearchTabLabel',
+        'sourcesTabLabel',
+        'schoolEmailLabel',
+        'extensionLabel',
+        'findProxyButtonLabel',
+        'bulkTitle',
+        'bulkSubtitle',
+        'bulkButtonLabel',
+        'extractorTitle',
+        'extractorSubtitle',
+        'extractorButtonLabel',
+        'liveSearchTitle',
+        'liveSearchSubtitle',
+        'liveSearchButtonLabel',
+        'liveSearchLoadMoreLabel',
+        'sourcesTitle',
+        'sourcesSubtitle',
+        'addCustomSourceLabel',
+        'sourcesLoadMoreLabel',
+        'sourcesNoticeTitle',
+        'hostProviderHeading',
+        'secretTitle',
+        'secretSubtitle',
+        'method1Title',
+        'method1Body',
+        'method2Title',
+        'method2Body',
+        'method3Title',
+        'method3Body',
+        'footerNote',
+        'updatedByUid',
+        'updatedAt'
+      ];
+    }
+
+    function isValidSiteContentChrome(data) {
+      return isNonEmptyStr(data.appTitle, 80) &&
+        isOptStr(data.announcementBanner, 260) &&
+        isNonEmptyStr(data.linkChecksTabLabel, 40) &&
+        isNonEmptyStr(data.secretTabLabel, 40) &&
+        isNonEmptyStr(data.heroTitle, 140) &&
+        isOptStr(data.heroSubtitle, 400) &&
+        isNonEmptyStr(data.bulkTabLabel, 50) &&
+        isNonEmptyStr(data.extractorTabLabel, 60) &&
+        isNonEmptyStr(data.liveSearchTabLabel, 50) &&
+        isNonEmptyStr(data.sourcesTabLabel, 50) &&
+        isNonEmptyStr(data.schoolEmailLabel, 40) &&
+        isNonEmptyStr(data.extensionLabel, 40) &&
+        isNonEmptyStr(data.findProxyButtonLabel, 50);
+    }
+
+    function isValidSiteContentModes(data) {
+      return isNonEmptyStr(data.bulkTitle, 120) &&
+        isOptStr(data.bulkSubtitle, 300) &&
+        isNonEmptyStr(data.bulkButtonLabel, 50) &&
+        isNonEmptyStr(data.extractorTitle, 120) &&
+        isOptStr(data.extractorSubtitle, 300) &&
+        isNonEmptyStr(data.extractorButtonLabel, 50) &&
+        isNonEmptyStr(data.liveSearchTitle, 120) &&
+        isOptStr(data.liveSearchSubtitle, 300) &&
+        isNonEmptyStr(data.liveSearchButtonLabel, 50) &&
+        isNonEmptyStr(data.liveSearchLoadMoreLabel, 60);
+    }
+
+    function isValidSiteContentSections(data) {
+      return isNonEmptyStr(data.sourcesTitle, 120) &&
+        isOptStr(data.sourcesSubtitle, 300) &&
+        isNonEmptyStr(data.addCustomSourceLabel, 50) &&
+        isNonEmptyStr(data.sourcesLoadMoreLabel, 50) &&
+        isOptStr(data.sourcesNoticeTitle, 120) &&
+        isNonEmptyStr(data.hostProviderHeading, 50) &&
+        isNonEmptyStr(data.secretTitle, 80) &&
+        isOptStr(data.secretSubtitle, 240) &&
+        isOptStr(data.method1Title, 100) &&
+        isOptStr(data.method1Body, 500) &&
+        isOptStr(data.method2Title, 100) &&
+        isOptStr(data.method2Body, 500) &&
+        isOptStr(data.method3Title, 100) &&
+        isOptStr(data.method3Body, 500) &&
+        isOptStr(data.footerNote, 300);
+    }
+
+    // Validation Blueprint: SiteContent
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(siteContentKeys()) &&
+        data.keys().hasOnly(siteContentKeys()) &&
+        isValidSiteContentChrome(data) &&
+        isValidSiteContentModes(data) &&
+        isValidSiteContentSections(data) &&
+        isNonEmptyStr(data.updatedByUid, 128) &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: AdminMember
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['role', 'label', 'addedByUid', 'createdAt']) &&
+      data.keys().hasOnly(['role', 'label', 'addedByUid', 'createdAt']) &&
+      data.role is string &&
+      data.role == 'admin' &&
+      data.label is string &&
+      data.label.size() >= 1 &&
+      data.label.size() <= 80 &&
+      data.addedByUid is string &&
+      data.addedByUid.size() >= 1 &&
+      data.addedByUid.size() <= 128 &&
+      data.addedByUid == request.auth.uid &&
+      data.createdAt is timestamp &&
+      data.createdAt == request.time;
+    }
+
+    // Globally published custom GitHub sources (zero PII)
+    match /live_sources/{sourceId} {
+      allow get: if isValidId(sourceId) && ((resource != null && existing().isPublished == true) || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(sourceId) &&
+        isValidLiveSource(incoming(), sourceId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(sourceId) &&
+        isValidLiveSource(incoming(), sourceId) &&
+        incoming().id == existing().id &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'repoUrl',
+          'owner',
+          'repo',
+          'tagline',
+          'description',
+          'defaultBucket',
+          'isPublished',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() &&
+        isValidId(sourceId) &&
+        isAdmin();
+    }
+
+    // Singleton live-editable site text configuration (zero PII)
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        isAdmin();
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'appTitle',
+          'announcementBanner',
+          'linkChecksTabLabel',
+          'secretTabLabel',
+          'heroTitle',
+          'heroSubtitle',
+          'bulkTabLabel',
+          'extractorTabLabel',
+          'liveSearchTabLabel',
+          'sourcesTabLabel',
+          'schoolEmailLabel',
+          'extensionLabel',
+          'findProxyButtonLabel',
+          'bulkTitle',
+          'bulkSubtitle',
+          'bulkButtonLabel',
+          'extractorTitle',
+          'extractorSubtitle',
+          'extractorButtonLabel',
+          'liveSearchTitle',
+          'liveSearchSubtitle',
+          'liveSearchButtonLabel',
+          'liveSearchLoadMoreLabel',
+          'sourcesTitle',
+          'sourcesSubtitle',
+          'addCustomSourceLabel',
+          'sourcesLoadMoreLabel',
+          'sourcesNoticeTitle',
+          'hostProviderHeading',
+          'secretTitle',
+          'secretSubtitle',
+          'method1Title',
+          'method1Body',
+          'method2Title',
+          'method2Body',
+          'method3Title',
+          'method3Body',
+          'footerNote',
+          'updatedByUid',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() &&
+        isValidId(docId) &&
+        docId == 'main' &&
+        isAdmin();
+    }
+
+    // Trusted admin UID records (restricted to self-check or existing admins)
+    match /admins/{uid} {
+      allow get: if isVerifiedSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isVerifiedSignedIn() && isAdmin();
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(uid) &&
+        isValidAdminMember(incoming()) &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedSignedIn() &&
+        isValidId(uid) &&
+        uid != request.auth.uid &&
+        isAdmin();
+    }
+  }
+}
